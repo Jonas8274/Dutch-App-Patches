@@ -1,0 +1,70 @@
+# Repository instructions
+
+## Global execution: batch implementation, then validate
+
+These rules apply to every task and delegated task, ahead of skills that prescribe frequent implementation/validation switching.
+
+- Complete substantial connected implementation changes across relevant files/modules before validation. Write or update tests alongside that batch.
+- Group static checks, builds and unit tests at the batch checkpoint. Collect related findings, fix them together, then rerun affected checks together.
+- Reserve emulator, device and browser UI testing for a planned acceptance session after the batch builds. Keep task-owned runtimes stopped between acceptance sessions.
+- Preserve and reuse passing evidence. Repeat a check only for a relevant change, a failure or a remaining required acceptance gate; do not alternate tiny edits with repeated UI runs, screenshots or broad suites.
+- Run an early diagnostic only for a specific unresolved fact blocking meaningful progress, or at the user's request. State the reason and run the smallest diagnostic that resolves it.
+- Retain all required verification and mandatory gates. Batching changes their sequence and frequency, not whether the outcome must be verified.
+
+## Hard stop: validation-tooling scope
+
+- Validation tooling is frozen and forbidden by default. Do not create, expand, refactor or otherwise change probes, fixtures, runners, observers, benchmark systems or debugging frameworks unless the user explicitly authorizes that named change. Continue product implementation and builds using existing tools; do not treat ongoing work, a failed check, a skill workflow or delegated work as permission to change validation tooling. Apply this prohibition to every agent and automatic continuation. An existing requirement to use Frida does not authorize further framework expansion.
+- Begin each implementation batch with one concrete product change or delivery outcome and a finite list of required checks. Complete the connected implementation before its grouped checkpoint; preserve passing evidence.
+- Use at most one planned, bounded runtime acceptance session per implementation batch. A relevant product change or a separately identified mandatory gate must justify any repeat; do not turn a failed run into an automatic tooling-edit/rerun loop.
+- On an unexpected runtime failure, capture it with existing observation, stop further stimuli, restore and clean owned resources, then diagnose offline. A tooling failure is a validation blocker, not authorization to start a new infrastructure project.
+- Before seeking approval for a tooling change, identify the concrete blocker, why existing tools are insufficient, the exact proposed files/scope and the bounded cost. Keep unrelated useful-looking additions out of that proposal.
+- Report product changes or delivered artifacts separately from validation work. Test counts, setup work and harness changes alone do not mean a feature has been completed.
+- Retain every mandatory verification and acceptance gate until authoritative evidence closes it. Never waive a gate, relabel an incomplete run as passing or narrow the objective to make delivery appear complete.
+
+## Android runtime observation
+
+- Keep Frida attached to every exercised producer/receiver process during short reproductions and longer Android validation sessions. Static checks and JVM unit tests do not require a device attachment.
+- Establish required hooks before generating test stimuli, verify attachment coverage throughout the session, and stop further stimuli after an unexpected detach, hook failure or missing coverage. Mark incomplete coverage explicitly; do not treat an untraced failure as a passing run.
+- Retain bounded Frida messages, Java/native crash or detach evidence, relevant Android logs and process-exit observations. Capture available tombstones for the exercised processes when needed. Record exact APK, Frida and script identities; protect private data and keep raw diagnostics out of releases.
+- Preserve original method results, exceptions and application policy in observation hooks. Label tracing overhead in timing results. Do not change warning eligibility, speaker readiness, grants or native callbacks to obtain a passing result.
+- Keep repeated speech tests inaudible through an explicitly recorded test environment, preserve genuine Android voice/PCM/callback checks, and restore original device audio state. Do not change the Mac or physical phone's audio settings for an emulator test.
+- Scope sessions to explicitly owned/authorized devices and process identities. A connected phone alone does not authorize installing, granting permissions or attaching instrumentation to it.
+- On every terminal run, unload/detach scripts, resume any task-paused spawns, stop owned tracing servers/forwards/helpers, and clean scratch storage after retaining compact evidence. Report incomplete cleanup as a failure.
+
+## HARD REQUIREMENT: johninnl identity only
+
+Git attribution remains `johninnl`; the live publisher is the GitLab account `johninnld`. The former GitHub account is retired. Do not require a GitHub login, GitHub token-owner check, `gh api user` or the legacy `verify_identity.cjs --local` path for local commits, pushes, CI or releases.
+
+- Use exactly `johninnl <349981574+johninnl@users.noreply.github.com>` for **every Git author and committer**, on every branch and tag history, including generated release commits, merges, cherry-picks, and amended commits. Never create or retain commits under another person, automation account, or bot identity.
+- Do not add `Co-authored-by` trailers or commit-message attribution identifying another author. Do not introduce the previous personal identity into repository files, commit metadata, or release metadata.
+- Before each commit or push, run `GITLAB_DESTINATION=gitlab node .gitlab/scripts/identity.cjs` to verify GitLab authentication as `johninnld`, effective Git identity and all reachable history. Verify `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT`, including environment overrides. Local API authentication reads `~/.ci` (or an explicit private token-file override); never log credentials.
+- GitLab.com is the release publisher under `johninnld/nl-morphe-patches`. Local Git pushes use the verified GitLab SSH identity named by private configuration; local releases use `~/.ci`, while the optional hosted fallback uses protected/masked `JOHNINNL_GITLAB_TOKEN` owned by `johninnld`. Retain the exact johninnl Git metadata above and the existing Morphe signing identity. Never substitute a bot token or deploy key.
+- GitLab remains the source/version authority. The user's later request restores Codeberg and GitGud release mirrors: publish the exact same signed MPP and canonical branch/tag commit to both in parallel. Use separate destination-owned credentials; never send GitLab credentials to another forge. Do not run independent version selection, rewrite per-forge source metadata or force conflicting refs. Hosted forge Actions remain opt-in.
+- Keep Dependabot version-update configuration disabled. Update dependencies under the required identity; security alerts may remain enabled.
+- Treat these as mandatory requirements, not optional preferences. Preserve existing work when repairing identity history; do not silently bypass a failed identity check.
+
+## Project workflow
+
+- Publish stable releases only from `main`; `dev` publishes development prereleases. Promote unapproved app changes to `main` only after user confirmation. `.releaserc` and `.gitlab/gitlab-com.release.config.cjs` own release version selection and generated release files. Do not manually bump release versions.
+- Preserve the source-based release-note and Morphe app-scope guards. Declare affected apps with `Release-Apps` when shared patch changes require it. Declare `Unchanged-Apps` only when a commit edits an app's files without changing what its patches produce, because every release bullet naming an app badges it for repatching in Morphe. A commit editing several apps' patch folders must declare each of them in one of the two trailers.
+- Run `node --test tests/test_release_branding.cjs tests/test_preview_release.cjs tests/test_identity.cjs tests/test_codeberg.cjs tests/test_gitgud.cjs tests/test_gitlab.cjs tests/test_gitlab_publish.cjs` after release automation changes. Run `python3 -m unittest discover -s tests` for Python regression checks; use the release workflow's Gradle checks for Android changes.
+- CI audits checked-out history; release automation also verifies the token owner and effective Git identities before publishing. These checks do not enforce local operations unless run, and cannot stop an already-authorized direct push before it reaches GitLab. Follow the identity requirements for every operation.
+
+## Local CI and publishing rules
+
+Operational details, private-file inventory and both channel procedures are in [PUBLISHING.md](PUBLISHING.md). Keep rules here and implementation/setup details there.
+
+If an older dirty checkout lacks the current pipeline scripts, preserve its work and use the installed local driver or an up-to-date isolated GitLab checkout as described there. Do not restore the obsolete GitHub identity workflow.
+
+- Prefer local build/test/release automation. Hosted jobs must not run on ordinary branch, merge-request, main/dev or mirror pushes; the GitLab fallback requires explicit web opt-in through the `run_cloud_ci=true` pipeline input. Keep arbitrary pipeline-variable overrides disabled. Legacy forge workflows remain manual.
+- Use `scripts/local-release/verify.cjs` as the single complete verification command set. Do not replace required release/history, Python, Android, Medium or bilingual documentation checks with a smaller passing subset.
+- Maintain `scripts/local-release/templates.json`, `.releaserc`, `PUBLISHING.md` and both main/dev procedures together. `main` is stable; `dev` is the dev prerelease channel. Existing version/note/catalogue generation remains authoritative.
+- Publish only approved main/dev heads. The local watcher baselines existing heads on first startup, then processes later approved updates automatically. Obtain user approval before promoting unapproved app changes to main; feature branches never publish.
+- Verify publisher identity, all required secrets and the unchanged Morphe signing key before publication. API keys come from the private `~/.ci` store; SSH identities and the other existing signing/application secrets are referenced by private configuration. Never commit or log their values.
+- Find the community Maps API key through private release configuration `secretFiles.SHARED_MAPS_API_KEY`; the installed store is `~/Library/Application Support/nl-morphe-local-release/secrets/maps-api-key`. The canonical checkout's ignored `.community-maps-api-key` is the existing setup source. Resolve that primary-checkout path when working in an isolated worktree. Use the real key for releases; keep test placeholders confined to verification fixtures. This application key is separate from APK keystores and the Morphe bundle signing seed. See [PUBLISHING.md](PUBLISHING.md) for loading details; never commit or print the key.
+- Credential tests must use a fixture-only HOME/environment and temporary credential files. Never read the operator's real store in a test, and never use value-dumping assertions for credential comparisons; use fixed-message boolean checks.
+- Build/sign once under GitLab source/version authority. Publish the exact canonical signed bytes to Codeberg and GitGud in parallel with separate credentials, immutable refs and per-forge verification. Never select independent versions, rewrite per-forge manifests or force conflicting history/tags.
+- Every terminal build/run/worktree job, successful or failed, must execute local storage cleanup. Archive compact diagnostic receipts/logs first, prove owned processes are stopped, then remove only that job's owned workspace, build outputs, scratch files and per-run repository. Never clean an active job or the primary checkout.
+- Incomplete or unprovable cleanup is a failure with `cleanupRequired`; do not claim the job finished cleanly. Retain compact retry state and evidence, not a completed failed build directory. Bound retained logs/archives; preserve only documented reusable caches and input artifacts.
+- Remove release build storage only after all required publication/discovery checks have completed, or after archiving a terminal failure. Keep per-forge partial outcomes for idempotent recovery.
+- Record the exact source SHA, channel, complete verification outcome, publication/discovery and cleanup results. A canceled/skipped cloud pipeline is not a passing check.
