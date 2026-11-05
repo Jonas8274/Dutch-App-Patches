@@ -1,0 +1,11 @@
+# Other apps
+
+Choose an app to see its patches, defaults and supported original file.
+
+| App | Version | Build |
+| --- | --- | --- |
+| [Gboard](../gboard.md) | 18.5.11.993608717-release-arm64-v8a | 176050094 |
+| [Marktplaats](../marktplaats.md) | 16.19.0 | 633464 |
+| [Projectivy Launcher](../projectivy.md) | 4.73 | 98 |
+
+[Installation guide](../../guides/install.md)
